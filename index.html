@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Merry Xmas, Cindy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,340;0,9..144,500;0,9..144,600;1,9..144,500&family=Karla:wght@400;500;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night-deep: #071a15;
+    --night-mid: #0f2e24;
+    --frost: #e9f2ec;
+    --frost-dim: #b9c9bf;
+    --pine: #4d8a6a;
+    --cranberry: #c6324a;
+    --gold: #cba043;
+    --hairline: rgba(233, 242, 236, 0.16);
+    --max-w: 760px;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html{ scroll-behavior: smooth; }
+
+  body{
+    margin: 0;
+    background: var(--night-deep);
+    color: var(--frost);
+    font-family: 'Karla', sans-serif;
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #snow{
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  main{
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero{
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 1.6rem;
+    padding: 6rem 1.5rem 4rem;
+    background: radial-gradient(ellipse 120% 70% at 50% 0%, var(--night-mid) 0%, var(--night-deep) 62%);
+  }
+
+  .eyebrow{
+    font-family: 'Karla', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  h1{
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: clamp(2.8rem, 8vw, 5.4rem);
+    line-height: 1.02;
+    margin: 0;
+    color: var(--frost);
+    text-wrap: balance;
+  }
+
+  h1 .script{
+    display: block;
+    font-style: italic;
+    font-optical-sizing: auto;
+    font-weight: 500;
+    color: var(--cranberry);
+    font-size: clamp(3.2rem, 10vw, 6.4rem);
+    margin-top: 0.05em;
+  }
+
+  .subhead{
+    max-width: 34ch;
+    margin: 0;
+    color: var(--frost-dim);
+    font-size: 1.05rem;
+  }
+
+  .divider{
+    margin: 0.4rem 0;
+    opacity: 0.9;
+  }
+
+  .divider svg{ width: 34px; height: 34px; }
+
+  .countdown{
+    display: flex;
+    gap: clamp(1.2rem, 4vw, 2.6rem);
+    margin-top: 0.6rem;
+  }
+
+  .stat{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 3.6rem;
+  }
+
+  .stat .num{
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    font-weight: 600;
+    color: var(--frost);
+  }
+
+  .stat .label{
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--frost-dim);
+  }
+
+  .stat + .stat{
+    border-left: 1px solid var(--hairline);
+    padding-left: clamp(1.2rem, 4vw, 2.6rem);
+  }
+
+  .today{
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(1.3rem, 3.5vw, 1.7rem);
+    color: var(--cranberry);
+    margin: 0.4rem 0 0;
+  }
+
+  .scroll-cue{
+    margin-top: 2.2rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--frost-dim);
+    opacity: 0.7;
+  }
+
+  .note{
+    border-top: 1px solid var(--hairline);
+    padding: 5.5rem 1.5rem;
+  }
+
+  .note-grid{
+    max-width: 980px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 3.5rem;
+    align-items: center;
+  }
+
+  .note-text{
+    max-width: 42ch;
+  }
+
+  .note-text .kicker{
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--pine);
+    margin-bottom: 1rem;
+  }
+
+  .note-text p{
+    font-size: 1.02rem;
+    color: var(--frost-dim);
+    margin: 0 0 1.1rem;
+  }
+
+  .note-text p:last-child{ margin-bottom: 0; }
+
+  .note-text strong{
+    color: var(--frost);
+    font-weight: 500;
+  }
+
+  .garland{
+    display: flex;
+    justify-content: center;
+  }
+
+  footer{
+    border-top: 1px solid var(--hairline);
+    padding: 2.4rem 1.5rem 3rem;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--frost-dim);
+    letter-spacing: 0.04em;
+  }
+
+  footer .mark{ color: var(--gold); }
+
+  @media (max-width: 720px){
+    .note-grid{ grid-template-columns: 1fr; text-align: center; }
+    .note-text{ margin: 0 auto; }
+    .stat + .stat{ padding-left: clamp(0.8rem, 4vw, 1.6rem); }
+    .countdown{ gap: clamp(0.8rem, 4vw, 1.6rem); }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="snow"></canvas>
+
+<main>
+  <section class="hero">
+    <div class="eyebrow">Advent &middot; Midnight Watch</div>
+    <h1>Merry Xmas<span class="script">Cindy</span></h1>
+    <p class="subhead">The lights are up, the kettle's on, and this one's got your name on it.</p>
+
+    <div class="divider" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 1 L13.8 9.3 L22 12 L13.8 14.7 L12 23 L10.2 14.7 L2 12 L10.2 9.3 Z" fill="#cba043"/>
+      </svg>
+    </div>
+
+    <div class="countdown" id="countdown" role="timer" aria-label="Countdown to Christmas">
+      <div class="stat"><span class="num" id="cd-days">00</span><span class="label">Days</span></div>
+      <div class="stat"><span class="num" id="cd-hours">00</span><span class="label">Hours</span></div>
+      <div class="stat"><span class="num" id="cd-mins">00</span><span class="label">Mins</span></div>
+      <div class="stat"><span class="num" id="cd-secs">00</span><span class="label">Secs</span></div>
+    </div>
+
+    <p class="today" id="today" hidden>It's today. Go be with your people.</p>
+
+    <div class="scroll-cue">a little further &darr;</div>
+  </section>
+
+  <section class="note">
+    <div class="note-grid">
+      <div class="note-text">
+        <p><strong>You make hard things look easy</strong> — and the people around you easier to be around, too. That's not a small thing. It's the thing.</p>
+        <p>You notice what other people miss, you show up when it actually matters, and you've got a knack for making a room better just by being in it. Anyone lucky enough to know you knows exactly what I mean.</p>
+        <p>So here's to you, Cindy — properly seen, properly appreciated. Merry Xmas.</p>
+      </div>
+      <div class="garland" aria-hidden="true">
+        <svg viewBox="0 0 260 140" width="260" height="140">
+          <path d="M10 10 Q 65 70 130 20 Q 195 70 250 10" stroke="var(--hairline)" stroke-width="1.5" fill="none"/>
+          <circle cx="42" cy="46" r="9" fill="var(--cranberry)"/>
+          <circle cx="42" cy="37" r="2.4" fill="var(--gold)"/>
+          <circle cx="90" cy="64" r="7" fill="var(--gold)"/>
+          <circle cx="90" cy="57" r="2" fill="var(--gold)"/>
+          <circle cx="130" cy="28" r="10" fill="var(--pine)"/>
+          <circle cx="130" cy="18" r="2.4" fill="var(--gold)"/>
+          <circle cx="172" cy="64" r="7" fill="var(--cranberry)"/>
+          <circle cx="172" cy="57" r="2" fill="var(--gold)"/>
+          <circle cx="218" cy="46" r="9" fill="var(--gold)"/>
+          <circle cx="218" cy="37" r="2.4" fill="var(--gold)"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Made by Fulu, for Cindy &mdash; <span class="mark">&#10022;</span> 2026
+  </footer>
+</main>
+
+<script>
+  // Countdown to the next Dec 25, 00:00 local time
+  function nextChristmas(){
+    const now = new Date();
+    let year = now.getFullYear();
+    let target = new Date(year, 11, 25, 0, 0, 0);
+    if(now > target){
+      target = new Date(year + 1, 11, 25, 0, 0, 0);
+    }
+    return target;
+  }
+
+  function pad(n){ return String(n).padStart(2, '0'); }
+
+  function isChristmasDay(date){
+    return date.getMonth() === 11 && date.getDate() === 25;
+  }
+
+  function tickCountdown(){
+    const now = new Date();
+    const countdownEl = document.getElementById('countdown');
+    const todayEl = document.getElementById('today');
+
+    if(isChristmasDay(now)){
+      countdownEl.hidden = true;
+      todayEl.hidden = false;
+      return;
+    }
+
+    countdownEl.hidden = false;
+    todayEl.hidden = true;
+
+    const target = nextChristmas();
+    const diff = Math.max(0, target - now);
+    const days = Math.floor(diff / 86400000);
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    const mins = Math.floor((diff % 3600000) / 60000);
+    const secs = Math.floor((diff % 60000) / 1000);
+    document.getElementById('cd-days').textContent = pad(days);
+    document.getElementById('cd-hours').textContent = pad(hours);
+    document.getElementById('cd-mins').textContent = pad(mins);
+    document.getElementById('cd-secs').textContent = pad(secs);
+  }
+  tickCountdown();
+  setInterval(tickCountdown, 1000);
+
+  // Layered snowfall
+  const canvas = document.getElementById('snow');
+  const ctx = canvas.getContext('2d');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w, h, flakes;
+
+  function resize(){
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+
+  function makeFlakes(){
+    const count = reduceMotion ? 60 : 150;
+    flakes = Array.from({ length: count }, () => {
+      const depth = Math.random();
+      return {
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 0.6 + depth * 2.2,
+        speed: reduceMotion ? 0 : 0.25 + depth * 1.1,
+        drift: (Math.random() - 0.5) * 0.4,
+        phase: Math.random() * Math.PI * 2,
+        opacity: 0.25 + depth * 0.55
+      };
+    });
+  }
+
+  function draw(){
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#e9f2ec';
+    for(const f of flakes){
+      ctx.globalAlpha = f.opacity;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+      f.y += f.speed;
+      f.x += Math.sin(f.phase + f.y * 0.01) * f.drift;
+      if(f.y > h + 4){ f.y = -4; f.x = Math.random() * w; }
+      if(f.x > w + 4) f.x = -4;
+      if(f.x < -4) f.x = w + 4;
+    }
+    ctx.globalAlpha = 1;
+    if(!reduceMotion) requestAnimationFrame(draw);
+  }
+
+  resize();
+  makeFlakes();
+  draw();
+  window.addEventListener('resize', () => { resize(); makeFlakes(); });
+</script>
+
+</body>
+</html>
