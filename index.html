@@ -430,8 +430,10 @@
 
   function pad(n){ return String(n).padStart(2, '0'); }
 
+  const previewMode = new URLSearchParams(window.location.search).has('preview');
+
   function isChristmasDay(date){
-    return date.getMonth() === 11 && date.getDate() === 25;
+    return previewMode || (date.getMonth() === 11 && date.getDate() === 25);
   }
 
   function celebrate(){
