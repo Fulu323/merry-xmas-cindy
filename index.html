@@ -61,6 +61,7 @@
 
   .hero{
     position: relative;
+    z-index: 0;
     min-height: 100svh;
     display: flex;
     flex-direction: column;
@@ -257,6 +258,14 @@
     .countdown{ gap: clamp(0.8rem, 4vw, 1.6rem); }
   }
 
+  .hero-art{
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
   @media (prefers-reduced-motion: reduce){
     html{ scroll-behavior: auto; }
   }
@@ -268,6 +277,7 @@
 
 <main>
   <section class="hero">
+    <div class="hero-art" id="hero-art" aria-hidden="true"></div>
     <div class="flash" id="flash" aria-hidden="true"></div>
     <div class="eyebrow" id="eyebrow">Advent &middot; Midnight Watch</div>
     <h1><span id="headline-main">Merry Xmas</span><span class="script">Cindy</span></h1>
@@ -546,6 +556,26 @@
     setTimeout(() => spawnBurst(cx + w * 0.12, cy + 20, 50), 420);
   }
 
+  // A scatter of hanging bells behind the Christmas Day message, in place of a photo
+  function bellsBackground(){
+    const bells = [
+      { x: 10, y: 14, s: 72, r: -14, o: 0.5, c: 'var(--gold)' },
+      { x: 86, y: 12, s: 54, r: 11, o: 0.4, c: 'var(--cranberry)' },
+      { x: 20, y: 72, s: 92, r: 7, o: 0.32, c: 'var(--gold)' },
+      { x: 74, y: 66, s: 64, r: -9, o: 0.3, c: 'var(--cranberry)' },
+      { x: 48, y: 6, s: 48, r: 5, o: 0.3, c: 'var(--gold)' },
+      { x: 93, y: 82, s: 58, r: -16, o: 0.32, c: 'var(--gold)' }
+    ];
+    return bells.map(b =>
+      '<svg viewBox="0 0 40 50" style="position:absolute; left:' + b.x + '%; top:' + b.y + '%; width:' + b.s + 'px; '
+      + 'transform:translate(-50%,-50%) rotate(' + b.r + 'deg); opacity:' + b.o + '">'
+      + '<path d="M20 6 C13 6 9 14 9 24 C9 29 6 32 4 35 L36 35 C34 32 31 29 31 24 C31 14 27 6 20 6 Z" fill="' + b.c + '"/>'
+      + '<rect x="17" y="2" width="6" height="5" rx="1.5" fill="' + b.c + '"/>'
+      + '<circle cx="20" cy="39" r="2.6" fill="' + b.c + '"/>'
+      + '</svg>'
+    ).join('');
+  }
+
   let appliedTheme = null;
 
   function tickCountdown(){
@@ -564,6 +594,7 @@
       if(todayEl.hidden){
         todayEl.hidden = false;
         if(!reduceMotion) todayEl.classList.add('reveal');
+        document.getElementById('hero-art').innerHTML = modeKey === 'xmas-day' ? bellsBackground() : '';
         celebrate();
       }
       countdownEl.hidden = true;
@@ -573,6 +604,7 @@
     countdownEl.hidden = false;
     todayEl.hidden = true;
     todayEl.classList.remove('reveal');
+    document.getElementById('hero-art').innerHTML = '';
 
     const target = mode.target();
     const diff = Math.max(0, target - now);
