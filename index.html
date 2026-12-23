@@ -20,6 +20,17 @@
     --max-w: 760px;
   }
 
+  html[data-theme="nye"]{
+    --night-deep: #070a1a;
+    --night-mid: #121a3e;
+    --frost: #eef1f8;
+    --frost-dim: #aab2cf;
+    --pine: #7c8bb0;
+    --cranberry: #5b74d6;
+    --gold: #d9b878;
+    --hairline: rgba(238, 241, 248, 0.16);
+  }
+
   *{ box-sizing: border-box; }
 
   html{ scroll-behavior: smooth; }
@@ -258,13 +269,13 @@
 <main>
   <section class="hero">
     <div class="flash" id="flash" aria-hidden="true"></div>
-    <div class="eyebrow">Advent &middot; Midnight Watch</div>
-    <h1>Merry Xmas<span class="script">Cindy</span></h1>
-    <p class="subhead">The lights are up, the kettle's on, and this one's got your name on it.</p>
+    <div class="eyebrow" id="eyebrow">Advent &middot; Midnight Watch</div>
+    <h1><span id="headline-main">Merry Xmas</span><span class="script">Cindy</span></h1>
+    <p class="subhead" id="subhead">The lights are up, the kettle's on, and this one's got your name on it.</p>
 
-    <div class="divider" aria-hidden="true">
+    <div class="divider" id="divider" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 1 L13.8 9.3 L22 12 L13.8 14.7 L12 23 L10.2 14.7 L2 12 L10.2 9.3 Z" fill="#cba043"/>
+        <path d="M12 1 L13.8 9.3 L22 12 L13.8 14.7 L12 23 L10.2 14.7 L2 12 L10.2 9.3 Z" fill="var(--gold)"/>
       </svg>
     </div>
 
@@ -275,19 +286,19 @@
       <div class="stat"><span class="num" id="cd-secs">00</span><span class="label">Secs</span></div>
     </div>
 
-    <p class="today" id="today" hidden>It's today. Go be with your people.</p>
+    <p class="today" id="today" hidden></p>
 
     <div class="scroll-cue">a little further &darr;</div>
   </section>
 
   <section class="note">
     <div class="note-grid">
-      <div class="note-text">
+      <div class="note-text" id="note-text">
         <p><strong>You make hard things look easy</strong> — and the people around you easier to be around, too. That's not a small thing. It's the thing.</p>
         <p>You notice what other people miss, you show up when it actually matters, and you've got a knack for making a room better just by being in it. Anyone lucky enough to know you knows exactly what I mean.</p>
         <p>So here's to you, Cindy — properly seen, properly appreciated. Merry Xmas.</p>
       </div>
-      <div class="garland" aria-hidden="true">
+      <div class="garland" id="garland" aria-hidden="true">
         <svg viewBox="0 0 260 140" width="260" height="140">
           <path d="M10 10 Q 65 70 130 20 Q 195 70 250 10" stroke="var(--hairline)" stroke-width="1.5" fill="none"/>
           <circle cx="42" cy="46" r="9" fill="var(--cranberry)"/>
@@ -315,7 +326,7 @@
   const canvas = document.getElementById('snow');
   const ctx = canvas.getContext('2d');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const BURST_COLORS = ['#cba043', '#c6324a', '#e9f2ec', '#4d8a6a'];
+  let BURST_COLORS = ['#cba043', '#c6324a', '#e9f2ec', '#4d8a6a'];
   let w, h, flakes, bursts = [];
 
   function resize(){
@@ -417,23 +428,112 @@
   draw();
   window.addEventListener('resize', () => { resize(); makeFlakes(); });
 
-  // Countdown to the next Dec 25, 00:00 local time
+  // Countdown targets
   function nextChristmas(){
     const now = new Date();
     let year = now.getFullYear();
     let target = new Date(year, 11, 25, 0, 0, 0);
-    if(now > target){
-      target = new Date(year + 1, 11, 25, 0, 0, 0);
-    }
+    if(now > target) target = new Date(year + 1, 11, 25, 0, 0, 0);
+    return target;
+  }
+
+  function nextNewYear(){
+    const now = new Date();
+    let year = now.getFullYear();
+    let target = new Date(year, 0, 1, 0, 0, 0);
+    if(now > target) target = new Date(year + 1, 0, 1, 0, 0, 0);
     return target;
   }
 
   function pad(n){ return String(n).padStart(2, '0'); }
 
-  const previewMode = new URLSearchParams(window.location.search).has('preview');
+  // Two skins, swapped by date: the Christmas run, then New Year's Eve for the 26th–31st
+  const THEMES = {
+    xmas: {
+      theme: '',
+      eyebrow: 'Advent · Midnight Watch',
+      headline: 'Merry Xmas',
+      subhead: "The lights are up, the kettle's on, and this one's got your name on it.",
+      arrival: "It's today. Go be with your people.",
+      countdownLabel: 'Countdown to Christmas',
+      title: 'Merry Xmas, Cindy',
+      divider: '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 1 L13.8 9.3 L22 12 L13.8 14.7 L12 23 L10.2 14.7 L2 12 L10.2 9.3 Z" fill="var(--gold)"/></svg>',
+      note: '<p><strong>You make hard things look easy</strong> — and the people around you easier to be around, too. That\'s not a small thing. It\'s the thing.</p>'
+        + '<p>You notice what other people miss, you show up when it actually matters, and you\'ve got a knack for making a room better just by being in it. Anyone lucky enough to know you knows exactly what I mean.</p>'
+        + '<p>So here\'s to you, Cindy — properly seen, properly appreciated. Merry Xmas.</p>',
+      garland: '<svg viewBox="0 0 260 140" width="260" height="140">'
+        + '<path d="M10 10 Q 65 70 130 20 Q 195 70 250 10" stroke="var(--hairline)" stroke-width="1.5" fill="none"/>'
+        + '<circle cx="42" cy="46" r="9" fill="var(--cranberry)"/><circle cx="42" cy="37" r="2.4" fill="var(--gold)"/>'
+        + '<circle cx="90" cy="64" r="7" fill="var(--gold)"/><circle cx="90" cy="57" r="2" fill="var(--gold)"/>'
+        + '<circle cx="130" cy="28" r="10" fill="var(--pine)"/><circle cx="130" cy="18" r="2.4" fill="var(--gold)"/>'
+        + '<circle cx="172" cy="64" r="7" fill="var(--cranberry)"/><circle cx="172" cy="57" r="2" fill="var(--gold)"/>'
+        + '<circle cx="218" cy="46" r="9" fill="var(--gold)"/><circle cx="218" cy="37" r="2.4" fill="var(--gold)"/>'
+        + '</svg>',
+      burstColors: ['#cba043', '#c6324a', '#e9f2ec', '#4d8a6a']
+    },
+    nye: {
+      theme: 'nye',
+      eyebrow: "Countdown · Year's Turn",
+      headline: 'Happy New Year',
+      subhead: "The year's nearly done. Here's to closing it properly.",
+      arrival: "It's midnight. Happy New Year, Cindy.",
+      countdownLabel: 'Countdown to New Year',
+      title: 'Happy New Year, Cindy',
+      divider: '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9" stroke="var(--gold)" stroke-width="1.6"/><circle cx="12" cy="12" r="2.2" fill="var(--gold)"/></svg>',
+      note: '<p><strong>This year had its moments</strong> — and somehow you made most of the good ones better just by being in them.</p>'
+        + '<p>Whatever next year brings, the odds are better with you around for it. That\'s not nothing.</p>'
+        + '<p>Happy New Year, Cindy. Here\'s to another one.</p>',
+      garland: '<svg viewBox="0 0 260 140" width="260" height="140" fill="none">'
+        + '<g stroke="var(--gold)" stroke-width="1.5" stroke-linecap="round">'
+        + '<line x1="130" y1="78" x2="130" y2="32"/><line x1="130" y1="78" x2="162" y2="50"/><line x1="130" y1="78" x2="98" y2="50"/>'
+        + '<line x1="130" y1="78" x2="168" y2="82"/><line x1="130" y1="78" x2="92" y2="82"/>'
+        + '<line x1="130" y1="78" x2="148" y2="112"/><line x1="130" y1="78" x2="112" y2="112"/>'
+        + '</g>'
+        + '<circle cx="130" cy="32" r="2.6" fill="var(--gold)"/><circle cx="162" cy="50" r="2.2" fill="var(--gold)"/>'
+        + '<circle cx="98" cy="50" r="2.2" fill="var(--cranberry)"/><circle cx="168" cy="82" r="2.2" fill="var(--cranberry)"/>'
+        + '<circle cx="92" cy="82" r="2.2" fill="var(--gold)"/><circle cx="148" cy="112" r="2.2" fill="var(--pine)"/><circle cx="112" cy="112" r="2.2" fill="var(--pine)"/>'
+        + '<circle cx="46" cy="40" r="5" fill="none" stroke="var(--hairline)" stroke-width="1.2"/>'
+        + '<circle cx="214" cy="100" r="6" fill="none" stroke="var(--hairline)" stroke-width="1.2"/>'
+        + '</svg>',
+      burstColors: ['#d9b878', '#5b74d6', '#eef1f8', '#7c8bb0']
+    }
+  };
 
-  function isChristmasDay(date){
-    return previewMode || (date.getMonth() === 11 && date.getDate() === 25);
+  // Mode: which phase of the calendar we're in, driving which theme + which countdown target applies
+  const MODES = {
+    'xmas-advent': { theme: 'xmas', arrived: false, target: nextChristmas },
+    'xmas-day': { theme: 'xmas', arrived: true },
+    'nye-countdown': { theme: 'nye', arrived: false, target: nextNewYear },
+    'nye-day': { theme: 'nye', arrived: true }
+  };
+
+  // ?preview=xmas-day | nye-countdown | nye-day | xmas-advent — bare ?preview defaults to xmas-day
+  const previewParam = new URLSearchParams(window.location.search).get('preview');
+  const previewMode = previewParam === null ? null : (MODES[previewParam] ? previewParam : 'xmas-day');
+
+  function resolveMode(now){
+    if(previewMode) return previewMode;
+    const m = now.getMonth(), d = now.getDate();
+    if(m === 11 && d === 25) return 'xmas-day';
+    if(m === 11 && d >= 26) return 'nye-countdown';
+    if(m === 0 && d === 1) return 'nye-day';
+    return 'xmas-advent';
+  }
+
+  function applyTheme(themeKey){
+    const t = THEMES[themeKey];
+    if(t.theme) document.documentElement.setAttribute('data-theme', t.theme);
+    else document.documentElement.removeAttribute('data-theme');
+    document.getElementById('eyebrow').textContent = t.eyebrow;
+    document.getElementById('headline-main').textContent = t.headline;
+    document.getElementById('subhead').textContent = t.subhead;
+    document.getElementById('divider').innerHTML = t.divider;
+    document.getElementById('note-text').innerHTML = t.note;
+    document.getElementById('garland').innerHTML = t.garland;
+    document.getElementById('countdown').setAttribute('aria-label', t.countdownLabel);
+    document.getElementById('today').textContent = t.arrival;
+    document.title = t.title;
+    BURST_COLORS = t.burstColors.slice();
   }
 
   function celebrate(){
@@ -446,12 +546,21 @@
     setTimeout(() => spawnBurst(cx + w * 0.12, cy + 20, 50), 420);
   }
 
+  let appliedTheme = null;
+
   function tickCountdown(){
     const now = new Date();
+    const modeKey = resolveMode(now);
+    const mode = MODES[modeKey];
     const countdownEl = document.getElementById('countdown');
     const todayEl = document.getElementById('today');
 
-    if(isChristmasDay(now)){
+    if(mode.theme !== appliedTheme){
+      applyTheme(mode.theme);
+      appliedTheme = mode.theme;
+    }
+
+    if(mode.arrived){
       if(todayEl.hidden){
         todayEl.hidden = false;
         if(!reduceMotion) todayEl.classList.add('reveal');
@@ -463,8 +572,9 @@
 
     countdownEl.hidden = false;
     todayEl.hidden = true;
+    todayEl.classList.remove('reveal');
 
-    const target = nextChristmas();
+    const target = mode.target();
     const diff = Math.max(0, target - now);
     const days = Math.floor(diff / 86400000);
     const hours = Math.floor((diff % 86400000) / 3600000);
