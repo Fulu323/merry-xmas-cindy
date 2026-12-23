@@ -49,6 +49,7 @@
   }
 
   .hero{
+    position: relative;
     min-height: 100svh;
     display: flex;
     flex-direction: column;
@@ -58,6 +59,24 @@
     gap: 1.6rem;
     padding: 6rem 1.5rem 4rem;
     background: radial-gradient(ellipse 120% 70% at 50% 0%, var(--night-mid) 0%, var(--night-deep) 62%);
+  }
+
+  .flash{
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(circle at 50% 38%, rgba(203, 160, 67, 0.55), rgba(203, 160, 67, 0) 60%);
+  }
+
+  .flash.go{
+    animation: flashPulse 1.4s ease-out forwards;
+  }
+
+  @keyframes flashPulse{
+    0%{ opacity: 0; }
+    18%{ opacity: 1; }
+    100%{ opacity: 0; }
   }
 
   .eyebrow{
@@ -146,6 +165,15 @@
     margin: 0.4rem 0 0;
   }
 
+  .today.reveal{
+    animation: todayIn 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @keyframes todayIn{
+    0%{ opacity: 0; transform: translateY(8px) scale(0.96); }
+    100%{ opacity: 1; transform: translateY(0) scale(1); }
+  }
+
   .scroll-cue{
     margin-top: 2.2rem;
     font-size: 0.72rem;
@@ -229,6 +257,7 @@
 
 <main>
   <section class="hero">
+    <div class="flash" id="flash" aria-hidden="true"></div>
     <div class="eyebrow">Advent &middot; Midnight Watch</div>
     <h1>Merry Xmas<span class="script">Cindy</span></h1>
     <p class="subhead">The lights are up, the kettle's on, and this one's got your name on it.</p>
@@ -282,56 +311,12 @@
 </main>
 
 <script>
-  // Countdown to the next Dec 25, 00:00 local time
-  function nextChristmas(){
-    const now = new Date();
-    let year = now.getFullYear();
-    let target = new Date(year, 11, 25, 0, 0, 0);
-    if(now > target){
-      target = new Date(year + 1, 11, 25, 0, 0, 0);
-    }
-    return target;
-  }
-
-  function pad(n){ return String(n).padStart(2, '0'); }
-
-  function isChristmasDay(date){
-    return date.getMonth() === 11 && date.getDate() === 25;
-  }
-
-  function tickCountdown(){
-    const now = new Date();
-    const countdownEl = document.getElementById('countdown');
-    const todayEl = document.getElementById('today');
-
-    if(isChristmasDay(now)){
-      countdownEl.hidden = true;
-      todayEl.hidden = false;
-      return;
-    }
-
-    countdownEl.hidden = false;
-    todayEl.hidden = true;
-
-    const target = nextChristmas();
-    const diff = Math.max(0, target - now);
-    const days = Math.floor(diff / 86400000);
-    const hours = Math.floor((diff % 86400000) / 3600000);
-    const mins = Math.floor((diff % 3600000) / 60000);
-    const secs = Math.floor((diff % 60000) / 1000);
-    document.getElementById('cd-days').textContent = pad(days);
-    document.getElementById('cd-hours').textContent = pad(hours);
-    document.getElementById('cd-mins').textContent = pad(mins);
-    document.getElementById('cd-secs').textContent = pad(secs);
-  }
-  tickCountdown();
-  setInterval(tickCountdown, 1000);
-
-  // Layered snowfall
+  // Layered snowfall + the one-off celebration burst, sharing a single canvas
   const canvas = document.getElementById('snow');
   const ctx = canvas.getContext('2d');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let w, h, flakes;
+  const BURST_COLORS = ['#cba043', '#c6324a', '#e9f2ec', '#4d8a6a'];
+  let w, h, flakes, bursts = [];
 
   function resize(){
     w = canvas.width = window.innerWidth;
@@ -354,6 +339,45 @@
     });
   }
 
+  // Four-point sparkle, matching the divider glyph in the hero
+  function drawSparkle(x, y, size, rot, color, alpha){
+    const inner = size * 0.22;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.beginPath();
+    for(let i = 0; i < 8; i++){
+      const angle = i * Math.PI / 4;
+      const rad = i % 2 === 0 ? size : inner;
+      const px = Math.cos(angle) * rad;
+      const py = Math.sin(angle) * rad;
+      if(i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function spawnBurst(cx, cy, count){
+    for(let i = 0; i < count; i++){
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 2 + Math.random() * 4;
+      bursts.push({
+        x: cx, y: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 1.5,
+        size: 3 + Math.random() * 5,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.2,
+        color: BURST_COLORS[Math.floor(Math.random() * BURST_COLORS.length)],
+        life: 0,
+        maxLife: 50 + Math.random() * 30
+      });
+    }
+  }
+
   function draw(){
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = '#e9f2ec';
@@ -369,6 +393,22 @@
       if(f.x < -4) f.x = w + 4;
     }
     ctx.globalAlpha = 1;
+
+    if(bursts.length){
+      for(const b of bursts){
+        b.x += b.vx;
+        b.y += b.vy;
+        b.vy += 0.04;
+        b.vx *= 0.985;
+        b.vy *= 0.985;
+        b.rot += b.vrot;
+        b.life++;
+        const alpha = Math.max(0, 1 - b.life / b.maxLife);
+        drawSparkle(b.x, b.y, b.size, b.rot, b.color, alpha * 0.9);
+      }
+      bursts = bursts.filter(b => b.life < b.maxLife);
+    }
+
     if(!reduceMotion) requestAnimationFrame(draw);
   }
 
@@ -376,6 +416,65 @@
   makeFlakes();
   draw();
   window.addEventListener('resize', () => { resize(); makeFlakes(); });
+
+  // Countdown to the next Dec 25, 00:00 local time
+  function nextChristmas(){
+    const now = new Date();
+    let year = now.getFullYear();
+    let target = new Date(year, 11, 25, 0, 0, 0);
+    if(now > target){
+      target = new Date(year + 1, 11, 25, 0, 0, 0);
+    }
+    return target;
+  }
+
+  function pad(n){ return String(n).padStart(2, '0'); }
+
+  function isChristmasDay(date){
+    return date.getMonth() === 11 && date.getDate() === 25;
+  }
+
+  function celebrate(){
+    if(reduceMotion) return;
+    document.getElementById('flash').classList.add('go');
+    const cx = w / 2;
+    const cy = h * 0.4;
+    spawnBurst(cx, cy, 70);
+    setTimeout(() => spawnBurst(cx - w * 0.12, cy + 20, 50), 220);
+    setTimeout(() => spawnBurst(cx + w * 0.12, cy + 20, 50), 420);
+  }
+
+  function tickCountdown(){
+    const now = new Date();
+    const countdownEl = document.getElementById('countdown');
+    const todayEl = document.getElementById('today');
+
+    if(isChristmasDay(now)){
+      if(todayEl.hidden){
+        todayEl.hidden = false;
+        if(!reduceMotion) todayEl.classList.add('reveal');
+        celebrate();
+      }
+      countdownEl.hidden = true;
+      return;
+    }
+
+    countdownEl.hidden = false;
+    todayEl.hidden = true;
+
+    const target = nextChristmas();
+    const diff = Math.max(0, target - now);
+    const days = Math.floor(diff / 86400000);
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    const mins = Math.floor((diff % 3600000) / 60000);
+    const secs = Math.floor((diff % 60000) / 1000);
+    document.getElementById('cd-days').textContent = pad(days);
+    document.getElementById('cd-hours').textContent = pad(hours);
+    document.getElementById('cd-mins').textContent = pad(mins);
+    document.getElementById('cd-secs').textContent = pad(secs);
+  }
+  tickCountdown();
+  setInterval(tickCountdown, 1000);
 </script>
 
 </body>
